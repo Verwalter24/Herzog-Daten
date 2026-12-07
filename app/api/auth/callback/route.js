@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { baseUrl, redeemCode, profile, saveAccount } from "@/lib/ms";
+import { baseUrl, redeemCode, profile } from "@/lib/ms";
 import { sign, verify } from "@/lib/crypto";
 import { OAUTH, SESSION, getUser, isAllowed, errMsg } from "@/lib/session";
 
@@ -22,17 +22,14 @@ export async function GET(req) {
     const t = await redeemCode(req, u.searchParams.get("code"));
     const p = await profile(t);
     if (st.mode === "login") {
-      if (!isAllowed(p.email)) return go("/", p.email + " ist für Herzog nicht freigegeben.");
-      await saveAccount(t, p);
+      if (!isAllowed(p.email)) return go("/", p.email + " ist für Herzog Daten nicht freigegeben.");
       const res = go("/");
       res.cookies.set(SESSION, sign({ email: p.email, name: p.name, exp: Date.now() + 30 * 864e5 }), {
         httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 30 * 86400,
       });
       return res;
     }
-    if (!(await getUser())) return go("/", "Bitte zuerst anmelden.");
-    await saveAccount(t, p);
-    return go("/#einstellungen");
+    return go("/", "Anmeldung abgelaufen – bitte nochmal versuchen.");
   } catch (e) {
     return go("/", errMsg(e));
   }
