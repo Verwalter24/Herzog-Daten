@@ -44,7 +44,7 @@ export default async function Page({ searchParams }) {
             <Check ok={cfg.db}>Datenbank: unter Storage eine Neon-Datenbank anlegen und mit dem Projekt verbinden (<code>DATABASE_URL</code>).</Check>
             <Check ok={cfg.secret}>Sitzungsschlüssel: <code>SESSION_SECRET</code></Check>
             <Check ok={cfg.allowed}>Freigegebene Adresse: <code>ALLOWED_EMAILS</code></Check>
-            <Check ok={cfg.ai}>Optional, für Zusammenfassungen: <code>OPENAI_API_KEY</code></Check>
+            <Check ok={cfg.ai}>Optional, für Zusammenfassungen: <code>OPENAI_API_KEY</code> und/oder <code>ANTHROPIC_API_KEY</code></Check>
           </ul>
         </>
       )}
