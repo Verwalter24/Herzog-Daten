@@ -1,6 +1,6 @@
 # Herzog Daten
 
-Datenbank-Teil von Herzog: Entscheidungen (RIS), Bundesgesetzblatt, Werte & Tabellen, Goldpreis.
+Bereich Datenbank von Herzog: Übersicht, Entscheidungen (RIS), Bundesgesetzblatt, Werte & Tabellen, Goldpreis – gleich aufgebaut wie Büro und Kanzlei (Reiter oben bzw. am Handy unten).
 Die Kanzlei-Funktionen (Mandanten, Aufgaben, Honorare, DataBox, Mail) liegen im Projekt Herzog.
 
 Umgebungsvariablen: `DATABASE_URL`, `MS_CLIENT_ID`, `MS_CLIENT_SECRET`, `SESSION_SECRET`, `ALLOWED_EMAILS`,

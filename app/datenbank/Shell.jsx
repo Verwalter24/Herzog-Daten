@@ -1,187 +1,189 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { PROJECTS, GROUPS } from "./projects";
+import { useEffect, useMemo, useState } from "react";
+import { PROJECTS } from "./projects";
+import { DESIGNS, lookLabel, wantedLook, chooseLook } from "../look";
+import { WERTE, JAHRE } from "./werte-data";
 import Icon from "./icons";
 import "./datenbank.css";
 
+const BEREICH = "datenbank";
+const TABS = PROJECTS.filter((p) => p.tab !== false);
 const known = (k) => PROJECTS.some((p) => p.key === k);
 const fromPath = () => {
   const [, , sub = "", id = ""] = location.pathname.split("/");
   return { sub: known(sub) ? sub : "", id: decodeURIComponent(id) };
 };
 
-/** Eigene Oberfläche der Datenbank: Kopfzeile, Seitenmenü (am Handy als Ausklappmenü), Übersicht und das gewählte Unterprojekt. */
+/**
+ * Bereich Datenbank – gleich aufgebaut wie Büro und Kanzlei in der Haupt-App: Kopfzeile mit Logo, Look, Bereich und Zahnrad,
+ * Reiter oben (Computer) bzw. unten (Handy), erster Reiter „Übersicht“. Büro und Kanzlei liegen unter homeUrl (KANZLEI_URL).
+ */
 export default function Shell({ sub, id, appName, homeUrl }) {
   const [cur, setCur] = useState(known(sub) ? sub : "");
   const [openId, setOpenId] = useState(id);
-  const [menu, setMenu] = useState(false);
   const [stand, setStandText] = useState("");
-  const menuRef = useRef(null);
+  const [design, setDesign] = useState("herzog");
 
   useEffect(() => {
     if (sub && !known(sub)) history.replaceState(null, "", "/datenbank");
-    const on = () => { const p = fromPath(); window.__dbStand = ""; setStandText(""); setCur(p.sub); setOpenId(p.id); setMenu(false); };
+    const on = () => { const p = fromPath(); window.__dbStand = ""; setStandText(""); setCur(p.sub); setOpenId(p.id); window.scrollTo(0, 0); };
     window.addEventListener("popstate", on);
     return () => window.removeEventListener("popstate", on);
   }, []);
 
-  // „Daten vom …“: meldet der jeweilige Bereich (stand.js)
   useEffect(() => {
     const on = (e) => setStandText(e.detail || "");
     window.addEventListener("db-stand", on);
-    setStandText(window.__dbStand || ""); // falls der Bereich schon vorher gemeldet hat
+    setStandText(window.__dbStand || "");
     return () => window.removeEventListener("db-stand", on);
   }, []);
 
-  // Ausklappmenü am Handy: schließt bei Klick daneben und mit Esc
   useEffect(() => {
-    if (!menu) return;
-    const off = (e) => { if (!menuRef.current?.contains(e.target)) setMenu(false); };
-    const esc = (e) => e.key === "Escape" && setMenu(false);
-    document.addEventListener("pointerdown", off);
-    document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("pointerdown", off); document.removeEventListener("keydown", esc); };
-  }, [menu]);
+    const on = () => setDesign(wantedLook());
+    on();
+    const mo = new MutationObserver(on);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-design", "data-design-pref"] });
+    return () => mo.disconnect();
+  }, []);
 
   const pick = (k) => {
-    setMenu(false);
-    if (k === cur) return;
+    if (k === cur) { window.scrollTo(0, 0); return; }
     history.pushState(null, "", "/datenbank" + (k ? "/" + k : ""));
     window.__dbStand = ""; setStandText("");
     setCur(k); setOpenId("");
     window.scrollTo(0, 0);
   };
-  const link = (k) => ({
-    href: "/datenbank" + (k ? "/" + k : ""),
-    onClick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); pick(k); },
+  const link = (k, rest = "") => ({
+    href: "/datenbank" + (k ? "/" + k : "") + (rest ? "/" + encodeURIComponent(rest) : ""),
+    onClick: (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      if (rest) { history.pushState(null, "", "/datenbank/" + k + "/" + encodeURIComponent(rest)); window.__dbStand = ""; setStandText(""); setCur(k); setOpenId(rest); window.scrollTo(0, 0); }
+      else pick(k);
+    },
   });
+
+  const home = (homeUrl || "").replace(/\/$/, "");
+  const BEREICHE = [
+    { key: "buero", label: "Büro", href: home + "/" },
+    { key: "kanzlei", label: "Kanzlei", href: home + "/datenbank" },
+    { key: "datenbank", label: "Datenbank", href: "/datenbank" },
+  ].filter((b) => b.key === BEREICH || home);
+  const wechsel = (k) => { const b = BEREICHE.find((x) => x.key === k); if (b && k !== BEREICH) location.assign(b.href); };
 
   const p = PROJECTS.find((x) => x.key === cur);
   const C = p?.Component;
-
-  const nav = (
-    <>
-      <a {...link("")} className={"db-nav-a" + (!cur ? " on" : "")} aria-current={!cur ? "page" : undefined}>
-        <Icon name="uebersicht" size={18} /><span>Übersicht</span>
-      </a>
-      {GROUPS.map((g) => {
-        const items = PROJECTS.filter((x) => x.group === g);
-        if (!items.length) return null;
-        return (
-          <div key={g} className="db-group">
-            <div className="db-group-t">{g}</div>
-            {items.map((x) => (
-              <a key={x.key} {...link(x.key)} className={"db-nav-a" + (x.key === cur ? " on" : "")} aria-current={x.key === cur ? "page" : undefined}>
-                <Icon name={x.key} size={18} /><span>{x.title}</span>
-              </a>
-            ))}
-          </div>
-        );
-      })}
-    </>
-  );
+  const tabs = [{ key: "", short: "Übersicht", title: "Übersicht" }, ...TABS];
+  const name = appName || "Vezir";
 
   return (
     <div className="db-shell">
-      <header className="db-head">
-        <div className="db-head-in">
-          {/* Computer: immer zurück zur App (Übersicht steht in der Seitenleiste) · Handy: in Unterseiten zurück zur Übersicht */}
-          {homeUrl && (
-            <a className={"db-back db-back-home" + (cur ? " has-up" : "")} href={homeUrl} title="Zur Kanzlei">
-              <Icon name="zurueck" size={18} /><span>Kanzlei</span>
-            </a>
-          )}
-          {cur && (
-            <a className="db-back db-back-up" {...link("")} title="Zur Übersicht der Datenbank">
-              <Icon name="zurueck" size={18} /><span>Übersicht</span>
-            </a>
-          )}
-          <div className="db-title"><Icon name="datenbank" size={20} /><span>Datenbank</span></div>
-          {/* nur am Handy: Bereich wechseln */}
-          <div className="db-switch" ref={menuRef}>
-            <button type="button" className="db-switch-b" aria-expanded={menu} aria-haspopup="true" onClick={() => setMenu(!menu)}>
-              <Icon name={cur || "uebersicht"} size={18} />
-              <span>{p ? p.short || p.title : "Übersicht"}</span>
-              <Icon name="auf" size={16} className={menu ? "rot" : ""} />
-            </button>
-            {menu && <nav className="db-pop" aria-label="Bereiche der Datenbank">{nav}</nav>}
-          </div>
+      <header>
+        <div className="wrap hd">
+          <a className="logo" {...link("")} style={{ textDecoration: "none" }}><b>{name.charAt(0).toUpperCase()}</b>{name.toUpperCase()}</a>
+          <nav className="top">{tabs.map((t) => <a key={t.key} {...link(t.key)} className={cur === t.key ? "on" : ""}>{t.short}</a>)}</nav>
+          <select aria-label="Design" value={design} onChange={(e) => { setDesign(e.target.value); chooseLook(e.target.value); }}
+            style={{ width: "auto", maxWidth: 150, padding: "6px 8px", fontSize: 14 }}>
+            {DESIGNS.map((d) => <option key={d} value={d}>{lookLabel(d, name)}</option>)}
+          </select>
+          <select aria-label="Bereich" value={BEREICH} onChange={(e) => wechsel(e.target.value)}
+            style={{ width: "auto", maxWidth: 130, padding: "6px 8px", fontSize: 14 }}>
+            {BEREICHE.map((b) => <option key={b.key} value={b.key}>{b.label}</option>)}
+          </select>
+          <a {...link("einstellungen")} className={"gear" + (cur === "einstellungen" ? " on" : "")} aria-label="Einstellungen">
+            <Icon name="einstellungen" size={22} />
+          </a>
         </div>
       </header>
-      <div className="db-body">
-        <nav className="db-menu" aria-label="Bereiche der Datenbank">{nav}</nav>
-        <main className="db-main">
+      <nav className="bot">{tabs.map((t) => <a key={t.key} {...link(t.key)} className={cur === t.key ? "on" : ""}><Icon name={t.key || "uebersicht"} size={22} /><span>{t.short}</span></a>)}</nav>
+      <main className="wrap">
+        <section className="db-main">
           {p ? (
             <>
-              <div className="db-pagehead">
-                <span className="db-badge"><Icon name={p.key} size={22} /></span>
-                <div>
-                  <div className="db-crumb">{p.group}</div>
-                  <h1>{p.title}</h1>
-                </div>
-                <Datum stand={stand} />
-              </div>
-              {p.desc && <p className="db-desc">{p.desc}</p>}
+              <h1>{p.title}</h1>
+              <Datum stand={stand} desc={p.desc} />
               <C key={p.key} openId={openId} />
             </>
           ) : <Uebersicht link={link} />}
-        </main>
-      </div>
+        </section>
+      </main>
     </div>
   );
 }
 
 const heute = () => new Date().toLocaleDateString("de-AT", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
-/** Rechts im Seitenkopf: heutiges Datum und – wo vorhanden – von wann die Daten sind. */
-function Datum({ stand }) {
+function Datum({ stand, desc }) {
   const [h, setH] = useState("");
   useEffect(() => { setH(heute()); }, []);
-  if (!h) return null;
   return (
-    <div className="db-datum">
-      <span className="db-datum-h"><Icon name="fristen" size={14} />Heute: {h}</span>
-      {stand && <span className="db-datum-s">{stand}</span>}
-    </div>
+    <p className="sub db-sub">
+      {desc && <span>{desc}</span>}
+      <span className="db-sub-d">{h}{stand ? " · " + stand : ""}</span>
+    </p>
   );
 }
 
-const dm = (s) => `${s.slice(8)}.${s.slice(5, 7)}.`;
+const dm = (s) => (s ? `${String(s).slice(8, 10)}.${String(s).slice(5, 7)}.` : "");
+const fmt = (n, d = 2) => Number(n).toLocaleString("de-AT", { minimumFractionDigits: d, maximumFractionDigits: d });
+const get = (u) => fetch(u, { cache: "no-store" }).then((r) => r.json()).then((j) => { if (j.error) throw new Error(j.error); return j; });
+const geaendert = (r) => { const i = JAHRE.length - 1; return r.w[i] != null && r.w[i] !== r.w[i - 1] && !/^unverändert/.test(r.w[i] || ""); };
 
-/** Startseite der Datenbank: alle Bereiche als Kacheln, gruppiert. */
+/** Übersicht der Datenbank: Goldpreis, wichtige neue Entscheidungen und Gesetze, geänderte Werte. */
 function Uebersicht({ link }) {
-  const hint = {};
+  const [gold, setGold] = useState(null);
+  const [jud, setJud] = useState(null);
+  const [bgbl, setBgbl] = useState(null);
+  useEffect(() => {
+    get("/api/gold").then(setGold).catch((e) => setGold({ error: e.message }));
+    get("/api/judikatur?news=1").then((j) => setJud(j.news || [])).catch((e) => setJud({ error: e.message }));
+    get("/api/bgbl?news=1").then((j) => setBgbl(j.news || [])).catch((e) => setBgbl({ error: e.message }));
+  }, []);
+
+  const g = useMemo(() => {
+    const rows = gold?.rows || [];
+    const last = rows[rows.length - 1], prev = rows[rows.length - 2];
+    if (!last) return null;
+    const eurG = (r) => r.usd_oz / r.eur_usd / gold.oz;
+    const k = 1 + (Number(gold.aufschlag) || 0) / 100;
+    const fine = (key) => gold.coins.find((c) => c.key === key)?.fine || 0;
+    const gr = eurG(last);
+    return { day: last.day, gr, chg: prev ? (gr / eurG(prev) - 1) * 100 : null, ceyrek: gr * fine("ceyrek") * k, tam: gr * fine("tam") * k };
+  }, [gold]);
+  const werte = useMemo(() => WERTE.flatMap((k) => k.rows.filter(geaendert).map((r) => ({ ...r, kat: k.kat }))), []);
+  const jahr = JAHRE[JAHRE.length - 1];
 
   return (
     <>
-      <div className="db-pagehead">
-        <span className="db-badge"><Icon name="datenbank" size={22} /></span>
-        <div><div className="db-crumb">Datenbank</div><h1>Übersicht</h1></div>
-        <Datum />
+      <h1>Datenbank</h1>
+      <Datum />
+      <div className="kpis">
+        <a className="kpi" {...link("gold")}><div className="big sm">{g ? fmt(g.gr) + " €" : gold?.error ? "–" : "…"}</div><span>Gold je Gramm{g?.chg != null && <> · {g.chg >= 0 ? "▲" : "▼"} {fmt(Math.abs(g.chg))} %</>}</span></a>
+        <a className="kpi" {...link("gold")}><div className="big sm">{g ? fmt(g.ceyrek) + " €" : "…"}</div><span>Çeyrek Altın</span></a>
+        <a className="kpi" {...link("gold")}><div className="big sm">{g ? fmt(g.tam) + " €" : "…"}</div><span>Tam Altın{g ? " · " + dm(g.day) : ""}</span></a>
       </div>
-      <p className="db-desc">Entscheidungen, Gesetze, Werte und Kurse an einem Ort.</p>
-      {GROUPS.map((g) => {
-        const items = PROJECTS.filter((x) => x.group === g);
-        if (!items.length) return null;
-        return (
-          <section key={g} className="db-sec">
-            <h2 className="db-sec-t">{g}</h2>
-            <div className="db-tiles">
-              {items.map((x) => (
-                <a key={x.key} {...link(x.key)} className="db-tile">
-                  <span className="db-badge sm"><Icon name={x.key} size={20} /></span>
-                  <span className="db-tile-b">
-                    <b>{x.title}</b>
-                    {x.desc && <span className="db-tile-d">{x.desc}</span>}
-                    {hint[x.key] && <span className="db-tile-h">{hint[x.key].map((h) => <span key={h}>{h}</span>)}</span>}
-                  </span>
-                  <Icon name="weiter" size={18} className="db-tile-go" />
-                </a>
-              ))}
-            </div>
-          </section>
-        );
-      })}
+      <div className="grid2">
+        <Liste titel="Neue Entscheidungen" alle={link("judikatur")} d={jud} leer="Keine neuen wichtigen Entscheidungen."
+          zeile={(r) => <a key={r.id} {...link("judikatur", r.id)} className="db-li"><b>{dm(r.datum)}</b><span>{r.titel || r.gz}<small>{r.gericht}{r.gz ? " · " + r.gz : ""}{r.kategorie ? " · " + r.kategorie : ""}</small></span>{!r.gelesen && <i>neu</i>}</a>} />
+        <Liste titel="Bundesgesetzblatt" alle={link("gesetze")} d={bgbl} leer="Keine neuen steuerlich wichtigen Kundmachungen."
+          zeile={(r) => <a key={r.id} {...link("gesetze", r.id)} className="db-li"><b>{dm(r.datum)}</b><span>{r.schlagzeile || r.kurztitel}<small>{r.nummer}{r.kategorie ? " · " + r.kategorie : ""}</small></span>{!r.gelesen && <i>neu</i>}</a>} />
+      </div>
+      <div className="card">
+        <div className="db-card-h"><h2>Geändert {jahr}</h2><a {...link("werte")}>Alle Werte</a></div>
+        {werte.length ? werte.slice(0, 6).map((r) => (
+          <a key={r.kat + r.name} {...link("werte")} className="db-li db-li-w"><span>{r.name}<small>{r.kat}</small></span><i>{r.w[r.w.length - 2] || "–"} → <b>{r.w[r.w.length - 1]}</b></i></a>
+        )) : <p className="empty">Keine Änderungen gegenüber dem Vorjahr.</p>}
+        {werte.length > 6 && <p className="note">und {werte.length - 6} weitere</p>}
+      </div>
     </>
+  );
+}
+
+function Liste({ titel, alle, d, leer, zeile }) {
+  return (
+    <div className="card">
+      <div className="db-card-h"><h2>{titel}</h2><a {...alle}>Alle</a></div>
+      {!d ? <p className="empty">Lade …</p> : d.error ? <p className="warn">{d.error}</p> : d.length ? d.map(zeile) : <p className="empty">{leer}</p>}
+    </div>
   );
 }
