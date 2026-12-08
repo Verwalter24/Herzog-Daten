@@ -17,7 +17,7 @@ export default function Settings({ openId = "" }) {
   };
   const punkte = [
     { key: "design", titel: "Design", inhalt: <Design /> },
-    { key: "name", titel: "Name der App und des Assistenten", inhalt: <Name /> },
+    { key: "name", titel: "Name", inhalt: <Name /> },
   ];
   return <EinstellListe punkte={punkte} offen={punkte.some((p) => p.key === offen) ? offen : ""} oeffnen={oeffnen} />;
 }
