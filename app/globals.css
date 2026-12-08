@@ -323,3 +323,14 @@ html[data-design="ftax"] .wk-d.today b{color:#8a6114}
 .linkish:hover{text-decoration:underline}
 
 .cat.done{color:var(--ink);border-color:var(--accink);background:color-mix(in srgb,var(--acc) 22%,transparent)}
+
+/* Einstellungen als Liste mit „weiter“ je Punkt (EinstellListe.jsx) */
+.card.ein-liste{list-style:none;margin:0;padding:4px 0;overflow:hidden}
+.ein-liste li+li{border-top:1px solid var(--line)}
+.ein-liste button{display:flex;width:100%;align-items:center;gap:12px;padding:14px 18px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:52px}
+.ein-liste button:hover{background:var(--panel2)}
+.ein-liste svg{flex:none;color:var(--mut)}
+.ein-t{flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
+.ein-t small{color:var(--mut);font-size:13px}
+.ein-zurueck{display:inline-flex;align-items:center;gap:4px;align-self:start;background:none;border:0;padding:6px 0;color:var(--mut);font:inherit;cursor:pointer}
+.ein-zurueck:hover{color:var(--ink)}

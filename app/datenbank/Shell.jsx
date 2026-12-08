@@ -21,6 +21,7 @@ const fromPath = () => {
 export default function Shell({ sub, id, appName, homeUrl }) {
   const [cur, setCur] = useState(known(sub) ? sub : "");
   const [openId, setOpenId] = useState(id);
+  const [neu, setNeu] = useState(0);
   const [stand, setStandText] = useState("");
   const [design, setDesign] = useState("herzog");
 
@@ -47,8 +48,10 @@ export default function Shell({ sub, id, appName, homeUrl }) {
   }, []);
 
   const pick = (k) => {
-    if (k === cur) { window.scrollTo(0, 0); return; }
-    history.pushState(null, "", "/datenbank" + (k ? "/" + k : ""));
+    const ziel = "/datenbank" + (k ? "/" + k : "");
+    if (k === cur && location.pathname === ziel) { window.scrollTo(0, 0); return; }
+    history.pushState(null, "", ziel);
+    if (k === cur) setNeu((n) => n + 1); // z. B. Zahnrad auf einer Unterseite der Einstellungen: zurück zur Liste
     window.__dbStand = ""; setStandText("");
     setCur(k); setOpenId("");
     window.scrollTo(0, 0);
@@ -102,7 +105,7 @@ export default function Shell({ sub, id, appName, homeUrl }) {
             <>
               <h1>{p.title}</h1>
               <Datum stand={stand} desc={p.desc} />
-              <C key={p.key} openId={openId} />
+              <C key={p.key + ":" + neu} openId={openId} />
             </>
           ) : <Uebersicht link={link} />}
         </section>
