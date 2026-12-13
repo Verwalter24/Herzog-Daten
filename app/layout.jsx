@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./nav-extra.css";
 import { getName, getDesign, OLD_NAMES } from "@/lib/brand";
 import { LOOK_SCRIPT } from "./look";
 

@@ -4,6 +4,7 @@ import { PROJECTS } from "./projects";
 import { DESIGNS, lookLabel, wantedLook, chooseLook } from "../look";
 import { WERTE, JAHRE } from "./werte-data";
 import Icon from "./icons";
+import Sprung from "../Sprung";
 import "./datenbank.css";
 
 const BEREICH = "datenbank";
@@ -85,6 +86,8 @@ export default function Shell({ sub, id, appName, homeUrl }) {
         <div className="wrap hd">
           <a className="logo" {...link("")} style={{ textDecoration: "none" }}><b>{name.charAt(0).toUpperCase()}</b>{name.toUpperCase()}</a>
           <nav className="top">{tabs.map((t) => <a key={t.key} {...link(t.key)} className={cur === t.key ? "on" : ""}>{t.short}</a>)}</nav>
+          <Sprung hier="datenbank" basis={home} zugang={{ admin: true, reiter: [], bereiche: BEREICHE.map((b) => b.key) }}
+            intern={(k) => (k === "einstellungen" || PROJECTS.some((x) => x.key === k) || !k ? pick(k) : location.assign("/datenbank/" + k))} />
           <select aria-label="Design" value={design} onChange={(e) => { setDesign(e.target.value); chooseLook(e.target.value); }}
             style={{ width: "auto", maxWidth: 150, padding: "6px 8px", fontSize: 14 }}>
             {DESIGNS.map((d) => <option key={d} value={d}>{lookLabel(d, name)}</option>)}
@@ -103,8 +106,13 @@ export default function Shell({ sub, id, appName, homeUrl }) {
         <section className="db-main">
           {p ? (
             <>
-              <h1>{p.title}</h1>
-              <Datum stand={stand} desc={p.desc} />
+              <div className="db-kopf">
+                <div className="db-kopf-t">
+                  <h1>{p.title}</h1>
+                  <Datum stand={stand} desc={p.desc} />
+                </div>
+                <div id="db-kopf-akt" className="db-kopf-akt" />
+              </div>
               <C key={p.key + ":" + neu} openId={openId} />
             </>
           ) : <Uebersicht link={link} />}

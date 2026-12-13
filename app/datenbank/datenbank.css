@@ -184,3 +184,8 @@ html[data-design=herzog] .db-main h1, html[data-design=herzog] .db-tcard-t { fon
   .hd .logo b { font-size: 18px; }
   .hd select { min-width: 0; flex: 1 1 auto; max-width: none !important; width: auto !important; font-size: 13px !important; padding: 6px 4px !important; }
 }
+.db-kopf { margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 20px; flex-wrap: wrap; }
+.db-kopf-t { min-width: 0; flex: 1 1 320px; }
+.db-kopf-akt { display: flex; gap: 8px; align-items: center; padding-top: 6px; }
+.db-kopf-akt:empty { display: none; }
+.db-kopf-akt { flex-wrap: wrap; }

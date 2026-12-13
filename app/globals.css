@@ -33,7 +33,7 @@ h2{font:700 21px/1.2 "Inter Tight",sans-serif;margin:0 0 12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:15px}
 .chip.on{background:var(--acc);color:var(--accfg,#14200f);border-color:transparent;font-weight:600}
-input[type=text],input[type=url],input[type=number],input[type=date],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
+input[type=text],input[type=password],input[type=email],input[type=tel],input[type=url],input[type=number],input[type=date],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
 textarea{resize:vertical;min-height:52px}
 .row{display:flex;gap:8px;align-items:stretch}
 .row>input,.row>textarea,.row>select{flex:1}
@@ -92,6 +92,10 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
 .msg{max-width:88%;padding:12px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
 .msg.u{align-self:flex-end;background:var(--panel2);border:1px solid var(--line)}
 .msg.a{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}
+.msg.a .chat-text ul,.msg.a .chat-text ol{margin:4px 0 6px;padding-left:22px;white-space:normal}
+.msg.a .chat-text li{margin:2px 0;white-space:pre-wrap}
+.msg.a .chat-text strong{display:inline;color:inherit;font-size:inherit;margin:0;font-weight:700}
+.msg.a .chat-text a{color:var(--accink);text-decoration:underline}
 .msg.a b{display:block;color:var(--accink);font-size:14px;margin-bottom:4px}
 .empty{color:var(--mut);padding:14px 0;margin:0}
 .acc{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
@@ -221,7 +225,8 @@ html[data-design="aurora"] nav a.on{background:rgba(192,132,252,.16);box-shadow:
 
 .mailbody{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.55}
 .mail.wait{grid-template-columns:10px minmax(0,1fr)}
-.mail.wait .tm{display:flex;gap:8px;align-items:center}
+.mail.wait .tm{display:flex;gap:8px;align-items:center;grid-column:2;text-align:left}
+.mail.wait .tm .wacts{justify-content:flex-start}
 
 .hz-modal{background:rgba(0,0,0,.7)}
 .hz-modal-box{background:linear-gradient(var(--panel),var(--panel)),var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;opacity:1}
@@ -279,7 +284,7 @@ html[data-design="herzog"] h1{font-weight:700;letter-spacing:-.02em}
 html[data-design="herzog"] .card{border-radius:16px;border-color:transparent;box-shadow:none;backdrop-filter:none}
 html[data-design="herzog"] .kpi{background:var(--panel);border-radius:14px}
 html[data-design="herzog"] header{background:#0f1318}
-html[data-design="herzog"] input[type=text],html[data-design="herzog"] input[type=url],html[data-design="herzog"] input[type=number],html[data-design="herzog"] input[type=date],html[data-design="herzog"] input[type=email],html[data-design="herzog"] select,html[data-design="herzog"] textarea{background:#0f1318;border-color:#5d6878;border-radius:10px}
+html[data-design="herzog"] input[type=text],html[data-design="herzog"] input[type=password],html[data-design="herzog"] input[type=url],html[data-design="herzog"] input[type=number],html[data-design="herzog"] input[type=date],html[data-design="herzog"] input[type=email],html[data-design="herzog"] input[type=tel],html[data-design="herzog"] select,html[data-design="herzog"] textarea{background:#0f1318;border-color:#5d6878;border-radius:10px}
 html[data-design="herzog"] .btn{border-radius:10px;border-color:#5d6878;background:transparent}
 html[data-design="herzog"] .btn.pri{background:var(--acc);border-color:transparent;font-weight:700}
 html[data-design="herzog"] nav.top a.on{background:var(--panel2);box-shadow:none;color:var(--ink)}
@@ -299,10 +304,11 @@ html[data-design="ftax"] nav.top a.on{background:transparent;color:#f6f5f2;box-s
 html[data-design="ftax"] header select{background:#2c333d;color:#f6f5f2;border-color:#8d96a3}
 html[data-design="ftax"] .gear{color:#b8bec7}
 html[data-design="ftax"] .gear.on,html[data-design="ftax"] .gear:hover{background:#2c333d;color:#f6f5f2}
-html[data-design="ftax"] input[type=text],html[data-design="ftax"] input[type=url],html[data-design="ftax"] input[type=number],html[data-design="ftax"] input[type=date],html[data-design="ftax"] input[type=email],html[data-design="ftax"] select,html[data-design="ftax"] textarea{background:#ffffff;border-color:#7a8390;border-radius:2px}
+html[data-design="ftax"] input[type=text],html[data-design="ftax"] input[type=password],html[data-design="ftax"] input[type=url],html[data-design="ftax"] input[type=number],html[data-design="ftax"] input[type=date],html[data-design="ftax"] input[type=email],html[data-design="ftax"] input[type=tel],html[data-design="ftax"] select,html[data-design="ftax"] textarea{background:#ffffff;border-color:#7a8390;border-radius:2px}
 html[data-design="ftax"] .btn{border-radius:2px;border-color:#7a8390;background:#ffffff;font-weight:700}
 html[data-design="ftax"] .btn.pri{background:#e0a33b;color:#222831;border-color:transparent;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
 html[data-design="ftax"] .btn.pri:hover{background:#eab45a}
+html[data-design] .btn.danger{background:#c0392b;border-color:#c0392b;color:#fff}
 html[data-design="ftax"] .chip{border-radius:2px;border-color:#7a8390}
 html[data-design="ftax"] .chip.on{background:#222831;color:#f6f5f2}
 html[data-design="ftax"] .kpi{background:#222831;color:#f6f5f2;border-radius:4px}
@@ -323,6 +329,27 @@ html[data-design="ftax"] .wk-d.today b{color:#8a6114}
 .linkish:hover{text-decoration:underline}
 
 .cat.done{color:var(--ink);border-color:var(--accink);background:color-mix(in srgb,var(--acc) 22%,transparent)}
+.hz-chats{list-style:none;margin:0;padding:0}
+.hz-chats>li{border-top:1px solid var(--line)}
+.hz-chats>li:first-child{border-top:0}
+.hz-chat-t{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;background:none;border:0;padding:10px 0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.hz-chat-t span{font-weight:600;overflow-wrap:anywhere}
+.hz-chat-t small{color:var(--mut);font-size:13px}
+.hz-chat-t:hover span,.hz-chat-t.on span{text-decoration:underline;text-underline-offset:3px}
+.hz-chat-d{padding:0 0 12px}
 
 /* Einstellungen als Reiter (EinstellListe.jsx) */
 .ein-reiter{margin:0}
+/* Suchfeld „Springen zu …“ in der Kopfzeile: am Computer als Lupe, die sich beim Klick über die Reiter öffnet */
+.sprung{position:relative;flex:0 0 38px;height:38px}
+.sprung input{position:absolute;right:0;top:0;width:38px;height:38px;min-height:0;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23889' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 9px 50%;border:1px solid var(--line);border-radius:10px;padding:6px 10px 6px 34px;font-size:14px;color:inherit;cursor:pointer;transition:width .15s;z-index:61}
+.sprung input::placeholder{color:transparent}
+.sprung input:focus{width:260px;cursor:text}
+.sprung input:focus::placeholder{color:var(--mut)}
+.sprung-liste{position:absolute;z-index:60;top:calc(100% + 4px);right:0;width:260px;margin:0;padding:4px;list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.sprung-liste li{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:8px;cursor:pointer;overflow-wrap:anywhere}
+.sprung-liste li.on{background:var(--panel2)}
+.sprung-liste li span{color:var(--mut);font-size:13px;white-space:nowrap}
+.sprung-liste li.leer{cursor:default;color:var(--mut)}
+@media(max-width:700px){.sprung{margin-left:auto;flex:1 1 auto;height:auto}.sprung input,.sprung input:focus,.sprung input:not(:placeholder-shown){position:static;width:100%;height:38px;font-size:16px;cursor:text}.sprung input::placeholder{color:var(--mut)}.sprung-liste{left:0;right:auto;width:min(300px,calc(100vw - 32px))}}
+.hd>.logo{flex-shrink:0}
