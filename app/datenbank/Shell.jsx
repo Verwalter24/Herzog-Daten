@@ -8,6 +8,8 @@ import Sprung from "../Sprung";
 import "./datenbank.css";
 
 const BEREICH = "datenbank";
+/** Erlaubte Rücksprung-Adressen (?von=): Kanzlei und ihre Testversion. */
+const HEIMAT = ["https://kanzlei.f-tax.at", "https://kanzlei1.f-tax.at"];
 const TABS = PROJECTS.filter((p) => p.tab !== false);
 const known = (k) => PROJECTS.some((p) => p.key === k);
 const fromPath = () => {
@@ -67,7 +69,17 @@ export default function Shell({ sub, id, appName, homeUrl }) {
     },
   });
 
-  const home = (homeUrl || "").replace(/\/$/, "");
+  // Rücksprung: kommt man von der Testversion (?von=…), führen Büro und Kanzlei dorthin zurück – nur bekannte Adressen
+  const [vonHier, setVonHier] = useState("");
+  useEffect(() => {
+    try {
+      const v = new URLSearchParams(location.search).get("von");
+      if (v && HEIMAT.includes(v)) sessionStorage.setItem("hz_heimat", v);
+      const g = sessionStorage.getItem("hz_heimat");
+      if (g && HEIMAT.includes(g)) setVonHier(g);
+    } catch {}
+  }, []);
+  const home = (vonHier || homeUrl || "").replace(/\/$/, "");
   const BEREICHE = [
     { key: "buero", label: "Büro", href: home + "/" },
     { key: "kanzlei", label: "Kanzlei", href: home + "/datenbank" },
