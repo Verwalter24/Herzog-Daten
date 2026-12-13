@@ -3,9 +3,9 @@ import { useEffect, useMemo, useState } from "react";
 import { setStand } from "./stand";
 
 const dmy = (iso) => (iso ? String(iso).slice(0, 10).split("-").reverse().join(".") : "");
-const GER = ["Alle", "VwGH", "OGH"];
+const GER = ["Alle", "VwGH", "BFG", "OGH"];
 
-/** Unterprojekt „Entscheidungen“: Bibliothek der wöchentlich zusammengefassten VwGH- und OGH-Entscheidungen. */
+/** Unterprojekt „Entscheidungen“: Bibliothek der wöchentlich zusammengefassten VwGH-, BFG- und OGH-Entscheidungen. */
 export default function Judikatur({ openId = "" }) {
   const [d, setD] = useState(null);
   const [err, setErr] = useState("");
@@ -80,7 +80,7 @@ export default function Judikatur({ openId = "" }) {
         <div className="row" style={{ marginTop: 14, flexWrap: "wrap", alignItems: "center" }}>
           <button className="btn" onClick={refresh} disabled={!!busy}>{busy ? "Läuft …" : "Neue Entscheidungen holen"}</button>
           <span className="note" style={{ margin: 0 }}>
-            {busy || <>Montags aus dem RIS (VwGH, OGH), zusammengefasst von Claude werktags in der Früh{d.zuletzt ? " · zuletzt " + dmy(d.zuletzt) : ""}{d.offen ? ` · ${d.offen} noch nicht zusammengefasst` : ""}{d.fehler ? ` · ${d.fehler} nicht lesbar` : ""}</>}
+            {busy || <>Montags aus dem RIS (VwGH, OGH) und der Findok (BFG), zusammengefasst von Claude werktags in der Früh{d.zuletzt ? " · zuletzt " + dmy(d.zuletzt) : ""}{d.offen ? ` · ${d.offen} noch nicht zusammengefasst` : ""}{d.fehler ? ` · ${d.fehler} nicht lesbar` : ""}</>}
           </span>
         </div>
         {err && <p className="warn">{err}</p>}
