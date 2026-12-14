@@ -6,12 +6,13 @@ const dmy = (iso) => (iso ? String(iso).slice(0, 10).split("-").reverse().join("
 const GER = ["Alle", "VwGH", "BFG", "OGH"];
 
 /** Unterprojekt „Entscheidungen“: Bibliothek der wöchentlich zusammengefassten VwGH-, BFG- und OGH-Entscheidungen. */
-export default function Judikatur({ openId = "" }) {
+export default function Judikatur({ openId = "", neueAnsicht = false }) {
   const [d, setD] = useState(null);
   const [err, setErr] = useState("");
   const [kat, setKat] = useState("");
   const [ger, setGer] = useState("Alle");
   const [min, setMin] = useState(1);
+  useEffect(() => { if (neueAnsicht) setMin(4); }, [neueAnsicht]); // neue Ansicht: nur Relevanz 4–5 voreingestellt
   const [qs, setQs] = useState("");
   const [open, setOpen] = useState(openId);
   const [busy, setBusy] = useState("");

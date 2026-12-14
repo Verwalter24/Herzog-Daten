@@ -5,11 +5,14 @@ import { DESIGNS, lookLabel, wantedLook, chooseLook } from "../look";
 import { WERTE, JAHRE } from "./werte-data";
 import Icon from "./icons";
 import Sprung from "../Sprung";
+import Hauptnav from "../Hauptnav";
 import "./datenbank.css";
 
 const BEREICH = "datenbank";
 /** Erlaubte Rücksprung-Adressen (?von=): Kanzlei und ihre Testversion. */
 const HEIMAT = ["https://kanzlei.f-tax.at", "https://kanzlei1.f-tax.at"];
+/** Von hier kommend gilt die neue Ansicht: gemeinsame Navigation, Judikatur ab Relevanz 4. */
+const NEUE_ANSICHT = "https://kanzlei1.f-tax.at";
 const TABS = PROJECTS.filter((p) => p.tab !== false);
 const known = (k) => PROJECTS.some((p) => p.key === k);
 const fromPath = () => {
@@ -80,6 +83,8 @@ export default function Shell({ sub, id, appName, homeUrl }) {
     } catch {}
   }, []);
   const home = (vonHier || homeUrl || "").replace(/\/$/, "");
+  const neueAnsicht = vonHier === NEUE_ANSICHT;
+  const NAV = { admin: true, rechte: [] }; // Datenbank: nur der Inhaber ist angemeldet
   const BEREICHE = [
     { key: "buero", label: "Büro", href: home + "/" },
     { key: "kanzlei", label: "Kanzlei", href: home + "/datenbank" },
@@ -96,24 +101,28 @@ export default function Shell({ sub, id, appName, homeUrl }) {
     <div className="db-shell">
       <header>
         <div className="wrap hd">
-          <a className="logo" {...link("")} style={{ textDecoration: "none" }}><b>{name.charAt(0).toUpperCase()}</b>{name.toUpperCase()}</a>
-          <nav className="top">{tabs.map((t) => <a key={t.key} {...link(t.key)} className={cur === t.key ? "on" : ""}>{t.short}</a>)}</nav>
+          <a className="logo" {...(neueAnsicht ? { href: home + "/#start" } : link(""))} style={{ textDecoration: "none" }}><b>{name.charAt(0).toUpperCase()}</b>{name.toUpperCase()}</a>
+          {neueAnsicht ? <Hauptnav teil="top" nav={NAV} hier="datenbank" aktiv={cur} intern={pick} basis={home} />
+            : <nav className="top">{tabs.map((t) => <a key={t.key} {...link(t.key)} className={cur === t.key ? "on" : ""}>{t.short}</a>)}</nav>}
           <Sprung hier="datenbank" basis={home} zugang={{ admin: true, reiter: [], bereiche: BEREICHE.map((b) => b.key) }}
             intern={(k) => (k === "einstellungen" || PROJECTS.some((x) => x.key === k) || !k ? pick(k) : location.assign("/datenbank/" + k))} />
           <select aria-label="Design" value={design} onChange={(e) => { setDesign(e.target.value); chooseLook(e.target.value); }}
             style={{ width: "auto", maxWidth: 150, padding: "6px 8px", fontSize: 14 }}>
             {DESIGNS.map((d) => <option key={d} value={d}>{lookLabel(d, name)}</option>)}
           </select>
-          <select aria-label="Bereich" value={BEREICH} onChange={(e) => wechsel(e.target.value)}
+          {!neueAnsicht && <select aria-label="Bereich" value={BEREICH} onChange={(e) => wechsel(e.target.value)}
             style={{ width: "auto", maxWidth: 130, padding: "6px 8px", fontSize: 14 }}>
             {BEREICHE.map((b) => <option key={b.key} value={b.key}>{b.label}</option>)}
-          </select>
+          </select>}
           <a {...link("einstellungen")} className={"gear" + (cur === "einstellungen" ? " on" : "")} aria-label="Einstellungen">
             <Icon name="einstellungen" size={22} />
           </a>
         </div>
       </header>
-      <nav className="bot">{tabs.map((t) => <a key={t.key} {...link(t.key)} className={cur === t.key ? "on" : ""}><Icon name={t.key || "uebersicht"} size={22} /><span>{t.short}</span></a>)}</nav>
+      {neueAnsicht ? <>
+        <Hauptnav teil="unter" nav={NAV} hier="datenbank" aktiv={cur} intern={pick} basis={home} />
+        <Hauptnav teil="bot" nav={NAV} hier="datenbank" aktiv={cur} intern={pick} basis={home} />
+      </> : <nav className="bot">{tabs.map((t) => <a key={t.key} {...link(t.key)} className={cur === t.key ? "on" : ""}><Icon name={t.key || "uebersicht"} size={22} /><span>{t.short}</span></a>)}</nav>}
       <main className="wrap">
         <section className="db-main">
           {p ? (
@@ -125,7 +134,7 @@ export default function Shell({ sub, id, appName, homeUrl }) {
                 </div>
                 <div id="db-kopf-akt" className="db-kopf-akt" />
               </div>
-              <C key={p.key + ":" + neu} openId={openId} />
+              <C key={p.key + ":" + neu} openId={openId} neueAnsicht={neueAnsicht} />
             </>
           ) : <Uebersicht link={link} />}
         </section>

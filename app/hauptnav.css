@@ -1,0 +1,30 @@
+/* Neue Ansicht: Unterseiten des aktiven Hauptpunkts und „Mehr“ am Handy */
+.hn-unter { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 14px; }
+.hn-unter .chip { text-decoration: none; color: var(--ink); }
+.hn-unter .chip.on { color: var(--accfg, #14200f); }
+@media (max-width: 700px) {
+  .hn-unter { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-top: 10px; }
+  .hn-unter::-webkit-scrollbar { display: none; }
+  .hn-unter .chip { flex: none; padding: 6px 12px; font-size: 14px; }
+  nav.bot.hn-bot { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; grid-auto-flow: row; }
+  nav.bot.hn-bot a, html[data-design] nav.bot.hn-bot a { font-size: 12px !important; }
+}
+.hn-mehr { position: fixed; inset: 0; z-index: 6; background: rgba(0, 0, 0, .35); display: flex; align-items: flex-end; }
+.hn-mehr-box { width: 100%; max-height: 75vh; overflow-y: auto; background: var(--panel); border-radius: 18px 18px 0 0;
+  padding: 18px max(16px, env(safe-area-inset-left, 0px)) calc(86px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 14px; }
+.hn-mehr h3 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--mut); }
+.hn-mehr-l { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.hn-mehr-l a { display: block; padding: 12px; border-radius: 12px; background: var(--panel2); color: var(--ink); text-decoration: none;
+  font-weight: 500; overflow-wrap: anywhere; }
+.hn-mehr-l a.on { outline: 2px solid var(--acc); }
+@media (min-width: 701px) { .hn-mehr { display: none; } }
+/* Seite Heute: Karte „Kanzlei“ */
+.kh-h { display: flex; justify-content: space-between; gap: 8px; }
+.kh-h a { font-weight: 500; }
+.kh-li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.kh-li:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.kh-li b { font-variant-numeric: tabular-nums; }
+.kh-li span { min-width: 0; overflow-wrap: anywhere; }
+.kh-li small { display: block; color: var(--mut); font-size: 13px; }
+.kh-li.alt b, .kh-li.alt small { color: var(--warn, #c2410c); }
+.kh-g + .kh-g { margin-top: 14px; }
