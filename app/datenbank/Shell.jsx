@@ -11,8 +11,6 @@ import "./datenbank.css";
 const BEREICH = "datenbank";
 /** Erlaubte Rücksprung-Adressen (?von=): Kanzlei und ihre Testversion. */
 const HEIMAT = ["https://kanzlei.f-tax.at", "https://kanzlei1.f-tax.at"];
-/** Von hier kommend gilt die neue Ansicht: gemeinsame Navigation, Judikatur ab Relevanz 4. */
-const NEUE_ANSICHT = "https://kanzlei1.f-tax.at";
 const TABS = PROJECTS.filter((p) => p.tab !== false);
 const known = (k) => PROJECTS.some((p) => p.key === k);
 const fromPath = () => {
@@ -83,7 +81,7 @@ export default function Shell({ sub, id, appName, homeUrl }) {
     } catch {}
   }, []);
   const home = (vonHier || homeUrl || "").replace(/\/$/, "");
-  const neueAnsicht = vonHier === NEUE_ANSICHT;
+  const neueAnsicht = HEIMAT.includes(home); // neue Ansicht seit der Übernahme auf kanzlei.f-tax.at überall
   const NAV = { admin: true, rechte: [] }; // Datenbank: nur der Inhaber ist angemeldet
   const BEREICHE = [
     { key: "buero", label: "Büro", href: home + "/" },
